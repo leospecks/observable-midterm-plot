@@ -20,7 +20,7 @@
   NOTEBOOK CELLS
   Everything inside this block is written exactly like Observable cells.
   cells.md contains the same cells, in the same order, ready to paste.
-  Only the "data" cell differs (d3.csv locally vs FileAttachment in Observable),
+  Only the "data" and "headshots" cells differ (local files vs FileAttachment in Observable),
   plus the topojson import (an ES import below vs a require cell in Observable).
   The chart, spike, path, features and padding cells are adapted from
   https://observablehq.com/@kushleshkumar/a-better-way-to-visualize-us-elections-2020-results
@@ -33,15 +33,25 @@ data = d3.csv("midterms.csv", d3.autoType)
 // ---- CELL: us ----
 us = d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json")
 
+// ---- CELL: headshots ----
+headshots = ({bush: "headshots/bush.png", obama: "headshots/obama.png"})
+
 // ---- CELL: presidents ----
-presidents = new Map([
-  [2006, {name: "George W. Bush", party: "R"}],
-  [2010, {name: "Barack Obama", party: "D"}],
-  [2014, {name: "Barack Obama", party: "D"}],
-  [2018, {name: "Donald Trump", party: "R"}],
-  [2022, {name: "Joe Biden", party: "D"}],
-  [2026, {name: "Donald Trump", party: "R"}]
-])
+presidents = {
+  // Headshots: transparent cut-outs, so the coloured circle shows behind the person.
+  // Trump and Biden are CNN's 2020 election headshots, the same images the forked notebook used.
+  // Bush and Obama are their official portraits (Wikimedia Commons, public domain) with the
+  // background removed, framed to match; see the headshots cell.
+  const cnn = name => `https://politics-static.cnn.io/2020/static-assets/images/headshots/${name}-medium.png`;
+  return new Map([
+    [2006, {name: "George W. Bush", party: "R", photo: headshots.bush}],
+    [2010, {name: "Barack Obama", party: "D", photo: headshots.obama}],
+    [2014, {name: "Barack Obama", party: "D", photo: headshots.obama}],
+    [2018, {name: "Donald Trump", party: "R", photo: cnn("trump")}],
+    [2022, {name: "Joe Biden", party: "D", photo: cnn("biden")}],
+    [2026, {name: "Donald Trump", party: "R", photo: cnn("trump")}]
+  ]);
+}
 
 // ---- CELL: path ----
 path = d3.geoPath()
@@ -121,11 +131,154 @@ nationalSwing = new Map([...presidents.keys()].map(year => {
 }))
 
 // ---- CELL: viewof electionYear ----
-viewof electionYear = Inputs.radio([...presidents.keys()].filter(year => results.some(d => d.year === year)), {
-  label: "Midterm",
-  value: d3.max(results, d => d.year),
-  format: year => `${year} · ${presidents.get(year).name}`
-})
+viewof electionYear = {
+  const years = [...presidents.keys()].filter(year => results.some(d => d.year === year));
+  const width = 975;
+  const height = 270;
+  const axisY = height / 2;
+  const r = 40;       // portrait radius
+  const stem = 22;    // distance from the axis to the portrait
+  const colors = {R: "red", D: "blue"};
+  const x = d3.scalePoint(years, [190, width - 60]).padding(0.3);
+  const uid = `timeline-${Math.random().toString(36).slice(2)}`;
+
+  const svg = d3.create("svg")
+      .attr("viewBox", [0, 0, width, height])
+      .attr("role", "radiogroup")
+      .attr("aria-label", "Midterm")
+      .style("max-width", "100%")
+      .style("height", "auto")
+      .style("font-family", "monospace");
+  const node = svg.node();
+
+  // PARTY LABELS ON THE LEFT
+  [["R", -1, "REPUBLICAN"], ["D", 1, "DEMOCRATIC"]].forEach(([party, sign, text]) => {
+    const label = svg.append("text")
+        .attr("x", 20)
+        .attr("y", axisY + sign * (stem + r) - 4)
+        .style("font-size", 13)
+        .attr("font-weight", 600)
+        .style("fill", colors[party])
+        .text(text);
+    label.append("tspan")
+        .attr("x", 20)
+        .attr("dy", "1.3em")
+        .attr("font-weight", 300)
+        .style("fill", "#444")
+        .text("PRESIDENT");
+  });
+
+  // AXIS
+  svg.append("line")
+      .attr("x1", x.range()[0])
+      .attr("x2", x.range()[1])
+      .attr("y1", axisY)
+      .attr("y2", axisY)
+      .attr("stroke", "#444")
+      .attr("stroke-width", 1.5);
+
+  // ONE MARK PER MIDTERM: Republican presidents above the axis, Democrats below
+  const mark = svg.selectAll("g.midterm")
+    .data(years)
+    .join("g")
+      .attr("class", "midterm")
+      .attr("transform", year => `translate(${x(year)},${axisY})`)
+      .attr("cursor", "pointer")
+      .attr("tabindex", 0)
+      .attr("role", "radio")
+      .attr("aria-label", year => `${year} midterm, ${presidents.get(year).name}`)
+      .on("click", (event, year) => set(year))
+      .on("keydown", (event, year) => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); set(year); }
+      });
+  const sign = year => (presidents.get(year).party === "R" ? -1 : 1);
+  const color = year => colors[presidents.get(year).party];
+
+  mark.append("title")
+      .text(year => `${year} midterm · ${presidents.get(year).name}`);
+
+  mark.append("line")
+      .attr("y2", year => sign(year) * stem)
+      .attr("stroke", year => color(year))
+      .attr("stroke-width", 1.5);
+
+  mark.append("circle")
+      .attr("r", 4)
+      .attr("fill", year => color(year));
+
+  const yearText = mark.append("text")
+      .attr("y", year => -sign(year) * 10)
+      .attr("dy", year => (sign(year) < 0 ? "0.71em" : 0))
+      .attr("text-anchor", "middle")
+      .style("font-size", 13)
+      .style("fill", "#222")
+      .text(year => year);
+
+  // HEADSHOT, styled like the candidate photos in the forked notebook:
+  // the party colour at 60% opacity behind a cut-out photo, and an outline in the full colour
+  const portrait = mark.append("g")
+      .attr("class", "portrait");
+
+  portrait.append("clipPath")
+      .attr("id", year => `${uid}-${year}`)
+    .append("circle")
+      .attr("r", r);
+
+  portrait.append("circle")
+      .attr("r", r)
+      .attr("fill", year => color(year))
+      .attr("fill-opacity", 0.6);
+
+  portrait.append("image")
+      .attr("href", year => presidents.get(year).photo)
+      .attr("x", -r)
+      .attr("y", -r)
+      .attr("width", 2 * r)
+      .attr("height", 2 * r)
+      .attr("clip-path", year => `url(#${uid}-${year})`);
+
+  const outline = portrait.append("circle")
+      .attr("r", r)
+      .attr("fill", "none")
+      .attr("stroke", year => color(year));
+
+  portrait.append("text")
+      .attr("y", year => sign(year) * (r + 8))
+      .attr("dy", year => (sign(year) < 0 ? 0 : "0.71em"))
+      .attr("text-anchor", "middle")
+      .style("font-size", 11)
+      .style("fill", "#444")
+      .text(year => presidents.get(year).name);
+
+  // Selected midterm in full colour and a little larger; the others greyed out until hovered
+  function update() {
+    const on = year => year === node.value;
+    mark.attr("aria-checked", year => on(year));
+    portrait
+        .attr("transform", year => `translate(0,${sign(year) * (stem + r)}) scale(${on(year) ? 1.12 : 1})`)
+        .style("opacity", year => (on(year) ? 1 : 0.55))
+        .style("filter", year => (on(year) ? null : "grayscale(1)"));
+    outline.attr("stroke-width", year => (on(year) ? 4 : 2));
+    yearText.attr("font-weight", year => (on(year) ? 700 : 300));
+  }
+
+  function set(year) {
+    if (year === node.value) return;
+    node.value = year;
+    update();
+    node.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+
+  mark
+      .on("mouseenter", function(event, year) {
+        d3.select(this).select(".portrait").style("opacity", 1).style("filter", null);
+      })
+      .on("mouseleave", update);
+
+  node.value = d3.max(years);
+  update();
+  return node;
+}
 
 // ---- CELL: viewof mapMode ----
 viewof mapMode = Inputs.radio(["Spikes", "Bars", "Filled counties"], {label: "Show as", value: "Spikes"})

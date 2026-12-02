@@ -2,7 +2,7 @@
 
 Paste these into a new observablehq.com notebook **in this order**, one cell each.
 Copy only the code inside each grey block (not the note above it).
-First attach `midterms.csv` to the notebook (Files pane, the paperclip icon, then add the file), or the `data` cell will error.
+First attach `midterms.csv` to the notebook (Files pane, the paperclip icon, then add the file), or the `data` cell will error. Attach `headshots/bush.png` and `headshots/obama.png` the same way (as bush.png and obama.png) for the timeline.
 
 ## 1. `topojson`
 
@@ -28,22 +28,42 @@ Loads the pre-projected US counties map (us-atlas, Albers USA projection already
 us = d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json")
 ```
 
-## 4. `presidents`
+## 4. `headshots`
 
-Which president was in office for each midterm on the timeline. These years become the timeline options.
+The Bush and Obama headshots. First attach `headshots/bush.png` and `headshots/obama.png` from this repo to the notebook (Files pane, keep the names bush.png and obama.png).
 
 ```js
-presidents = new Map([
-  [2006, {name: "George W. Bush", party: "R"}],
-  [2010, {name: "Barack Obama", party: "D"}],
-  [2014, {name: "Barack Obama", party: "D"}],
-  [2018, {name: "Donald Trump", party: "R"}],
-  [2022, {name: "Joe Biden", party: "D"}],
-  [2026, {name: "Donald Trump", party: "R"}]
-])
+headshots = {
+  return {
+    bush: await FileAttachment("bush.png").url(),
+    obama: await FileAttachment("obama.png").url()
+  };
+}
 ```
 
-## 5. `path`
+## 5. `presidents`
+
+Which president was in office for each midterm on the timeline, and their headshot. These years become the timeline options.
+
+```js
+presidents = {
+  // Headshots: transparent cut-outs, so the coloured circle shows behind the person.
+  // Trump and Biden are CNN's 2020 election headshots, the same images the forked notebook used.
+  // Bush and Obama are their official portraits (Wikimedia Commons, public domain) with the
+  // background removed, framed to match; see the headshots cell.
+  const cnn = name => `https://politics-static.cnn.io/2020/static-assets/images/headshots/${name}-medium.png`;
+  return new Map([
+    [2006, {name: "George W. Bush", party: "R", photo: headshots.bush}],
+    [2010, {name: "Barack Obama", party: "D", photo: headshots.obama}],
+    [2014, {name: "Barack Obama", party: "D", photo: headshots.obama}],
+    [2018, {name: "Donald Trump", party: "R", photo: cnn("trump")}],
+    [2022, {name: "Joe Biden", party: "D", photo: cnn("biden")}],
+    [2026, {name: "Donald Trump", party: "R", photo: cnn("trump")}]
+  ]);
+}
+```
+
+## 6. `path`
 
 Path generator. No projection is needed because the atlas is already projected (from the original notebook).
 
@@ -51,7 +71,7 @@ Path generator. No projection is needed because the atlas is already projected (
 path = d3.geoPath()
 ```
 
-## 6. `features`
+## 7. `features`
 
 County shapes keyed by 5-digit FIPS code (from the original notebook).
 
@@ -59,7 +79,7 @@ County shapes keyed by 5-digit FIPS code (from the original notebook).
 features = new Map(topojson.feature(us, us.objects.counties).features.map(d => [d.id, d]))
 ```
 
-## 7. `spike`
+## 8. `spike`
 
 Draws one spike shape of a given length (from the original notebook).
 
@@ -67,7 +87,7 @@ Draws one spike shape of a given length (from the original notebook).
 spike = (length, width = 7) => `M${-width / 2},0L0,${-length}L${width / 2},0`
 ```
 
-## 8. `bar`
+## 9. `bar`
 
 Draws one flat-topped bar of a given length, used in Bars mode. The path is left open so the outline runs up the left, across the top and down the right, with no line along the bottom.
 
@@ -75,7 +95,7 @@ Draws one flat-topped bar of a given length, used in Bars mode. The path is left
 bar = (length, width = 5.5) => `M${-width / 2},0V${-length}H${width / 2}V0`
 ```
 
-## 9. `padding`
+## 10. `padding`
 
 Padding around the yellow state-name label shown when you click a state (from the original notebook).
 
@@ -83,7 +103,7 @@ Padding around the yellow state-name label shown when you click a state (from th
 padding = 2
 ```
 
-## 10. `results`
+## 11. `results`
 
 Adds up each county's House votes (a county can span several districts) and works out, per county and midterm: D−R margin, swing since the previous midterm, swing toward the president's party, total votes and turnout change. A county is marked uncontested if any of its districts had no Democrat or no Republican (under 1% of the two-party vote, so stray write-ins don't count); its values are then left empty so the map greys it out. Change metrics also need the previous midterm to be contested. FIPS codes are re-padded to 5 digits because typed parsing drops the leading zero.
 
@@ -143,7 +163,7 @@ results = {
 }
 ```
 
-## 11. `nationalSwing`
+## 12. `nationalSwing`
 
 The nationwide swing for each midterm (vote-weighted, contested counties only), used in the chart subtitle.
 
@@ -155,19 +175,162 @@ nationalSwing = new Map([...presidents.keys()].map(year => {
 }))
 ```
 
-## 12. `viewof electionYear`
+## 13. `viewof electionYear`
 
-The timeline: pick which midterm to show (only years that are in the data). Labels include the sitting president.
+The timeline: click a president's headshot to pick which midterm to show (only years that are in the data). Republican presidents sit above the line, Democrats below.
 
 ```js
-viewof electionYear = Inputs.radio([...presidents.keys()].filter(year => results.some(d => d.year === year)), {
-  label: "Midterm",
-  value: d3.max(results, d => d.year),
-  format: year => `${year} · ${presidents.get(year).name}`
-})
+viewof electionYear = {
+  const years = [...presidents.keys()].filter(year => results.some(d => d.year === year));
+  const width = 975;
+  const height = 270;
+  const axisY = height / 2;
+  const r = 40;       // portrait radius
+  const stem = 22;    // distance from the axis to the portrait
+  const colors = {R: "red", D: "blue"};
+  const x = d3.scalePoint(years, [190, width - 60]).padding(0.3);
+  const uid = `timeline-${Math.random().toString(36).slice(2)}`;
+
+  const svg = d3.create("svg")
+      .attr("viewBox", [0, 0, width, height])
+      .attr("role", "radiogroup")
+      .attr("aria-label", "Midterm")
+      .style("max-width", "100%")
+      .style("height", "auto")
+      .style("font-family", "monospace");
+  const node = svg.node();
+
+  // PARTY LABELS ON THE LEFT
+  [["R", -1, "REPUBLICAN"], ["D", 1, "DEMOCRATIC"]].forEach(([party, sign, text]) => {
+    const label = svg.append("text")
+        .attr("x", 20)
+        .attr("y", axisY + sign * (stem + r) - 4)
+        .style("font-size", 13)
+        .attr("font-weight", 600)
+        .style("fill", colors[party])
+        .text(text);
+    label.append("tspan")
+        .attr("x", 20)
+        .attr("dy", "1.3em")
+        .attr("font-weight", 300)
+        .style("fill", "#444")
+        .text("PRESIDENT");
+  });
+
+  // AXIS
+  svg.append("line")
+      .attr("x1", x.range()[0])
+      .attr("x2", x.range()[1])
+      .attr("y1", axisY)
+      .attr("y2", axisY)
+      .attr("stroke", "#444")
+      .attr("stroke-width", 1.5);
+
+  // ONE MARK PER MIDTERM: Republican presidents above the axis, Democrats below
+  const mark = svg.selectAll("g.midterm")
+    .data(years)
+    .join("g")
+      .attr("class", "midterm")
+      .attr("transform", year => `translate(${x(year)},${axisY})`)
+      .attr("cursor", "pointer")
+      .attr("tabindex", 0)
+      .attr("role", "radio")
+      .attr("aria-label", year => `${year} midterm, ${presidents.get(year).name}`)
+      .on("click", (event, year) => set(year))
+      .on("keydown", (event, year) => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); set(year); }
+      });
+  const sign = year => (presidents.get(year).party === "R" ? -1 : 1);
+  const color = year => colors[presidents.get(year).party];
+
+  mark.append("title")
+      .text(year => `${year} midterm · ${presidents.get(year).name}`);
+
+  mark.append("line")
+      .attr("y2", year => sign(year) * stem)
+      .attr("stroke", year => color(year))
+      .attr("stroke-width", 1.5);
+
+  mark.append("circle")
+      .attr("r", 4)
+      .attr("fill", year => color(year));
+
+  const yearText = mark.append("text")
+      .attr("y", year => -sign(year) * 10)
+      .attr("dy", year => (sign(year) < 0 ? "0.71em" : 0))
+      .attr("text-anchor", "middle")
+      .style("font-size", 13)
+      .style("fill", "#222")
+      .text(year => year);
+
+  // HEADSHOT, styled like the candidate photos in the forked notebook:
+  // the party colour at 60% opacity behind a cut-out photo, and an outline in the full colour
+  const portrait = mark.append("g")
+      .attr("class", "portrait");
+
+  portrait.append("clipPath")
+      .attr("id", year => `${uid}-${year}`)
+    .append("circle")
+      .attr("r", r);
+
+  portrait.append("circle")
+      .attr("r", r)
+      .attr("fill", year => color(year))
+      .attr("fill-opacity", 0.6);
+
+  portrait.append("image")
+      .attr("href", year => presidents.get(year).photo)
+      .attr("x", -r)
+      .attr("y", -r)
+      .attr("width", 2 * r)
+      .attr("height", 2 * r)
+      .attr("clip-path", year => `url(#${uid}-${year})`);
+
+  const outline = portrait.append("circle")
+      .attr("r", r)
+      .attr("fill", "none")
+      .attr("stroke", year => color(year));
+
+  portrait.append("text")
+      .attr("y", year => sign(year) * (r + 8))
+      .attr("dy", year => (sign(year) < 0 ? 0 : "0.71em"))
+      .attr("text-anchor", "middle")
+      .style("font-size", 11)
+      .style("fill", "#444")
+      .text(year => presidents.get(year).name);
+
+  // Selected midterm in full colour and a little larger; the others greyed out until hovered
+  function update() {
+    const on = year => year === node.value;
+    mark.attr("aria-checked", year => on(year));
+    portrait
+        .attr("transform", year => `translate(0,${sign(year) * (stem + r)}) scale(${on(year) ? 1.12 : 1})`)
+        .style("opacity", year => (on(year) ? 1 : 0.55))
+        .style("filter", year => (on(year) ? null : "grayscale(1)"));
+    outline.attr("stroke-width", year => (on(year) ? 4 : 2));
+    yearText.attr("font-weight", year => (on(year) ? 700 : 300));
+  }
+
+  function set(year) {
+    if (year === node.value) return;
+    node.value = year;
+    update();
+    node.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+
+  mark
+      .on("mouseenter", function(event, year) {
+        d3.select(this).select(".portrait").style("opacity", 1).style("filter", null);
+      })
+      .on("mouseleave", update);
+
+  node.value = d3.max(years);
+  update();
+  return node;
+}
 ```
 
-## 13. `viewof mapMode`
+## 14. `viewof mapMode`
 
 Choose spikes, bars, or filled (choropleth) counties.
 
@@ -175,7 +338,7 @@ Choose spikes, bars, or filled (choropleth) counties.
 viewof mapMode = Inputs.radio(["Spikes", "Bars", "Filled counties"], {label: "Show as", value: "Spikes"})
 ```
 
-## 14. `metrics`
+## 15. `metrics`
 
 The metrics in the dropdown. Each names its value in `results` (`field`) and says how big a county's spike or shade is, which of two colours it gets, and its legend text. Add a new entry here to add a metric.
 
@@ -255,7 +418,7 @@ metrics = {
 }
 ```
 
-## 15. `viewof metric`
+## 16. `viewof metric`
 
 The metric dropdown.
 
@@ -263,7 +426,7 @@ The metric dropdown.
 viewof metric = Inputs.select(metrics, {label: "Metric"})
 ```
 
-## 16. `selected`
+## 17. `selected`
 
 Just the counties for the chosen midterm, with each county's centre point for placing spikes.
 
@@ -273,7 +436,7 @@ selected = results
   .map(d => ({...d, position: features.has(d.fips) ? path.centroid(features.get(d.fips)) : null}))
 ```
 
-## 17. `length`
+## 18. `length`
 
 Spike length scale for the chosen metric. Fixed across years so midterms are comparable.
 
@@ -281,7 +444,7 @@ Spike length scale for the chosen metric. Fixed across years so midterms are com
 length = d3.scaleLinear([0, metric.length[0]], [0, metric.length[1]]).clamp(true)
 ```
 
-## 18. `chart`
+## 19. `chart`
 
 The map, adapted from the original notebook's D3 code: same colours, borders, spike style, legend and click-a-state-to-zoom. Spikes mode: blue/red spikes, length = size of swing. Filled counties mode: counties shaded by swing.
 

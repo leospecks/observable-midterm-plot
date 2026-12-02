@@ -201,3 +201,11 @@ delete that folder to fetch fresh lists (for example to see new 2026 files).
   - **Alaska:** results are reported by state legislative district, not borough, so it will show as statewide or no data.
 - **Uncontested races:** to detect them, the converted data keeps one row per county **and district**
   (`fips, county, state, year, district, dem_votes, rep_votes, other_votes, total_votes`).
+
+## Timeline headshots
+
+- **Trump and Biden:** CNN's 2020 election headshots (`politics-static.cnn.io/2020/static-assets/images/headshots/`),
+  loaded from CNN, the same images the forked notebook used. CNN's set has no Obama or Bush.
+- **Bush and Obama (`headshots/bush.png`, `headshots/obama.png`):** official portraits from Wikimedia Commons
+  (`George-W-Bush.jpeg`, `President_Barack_Obama.jpg`; U.S. government works, public domain), with the background
+  removed by `rembg` and cropped to 150×150 to match the framing of the CNN images.

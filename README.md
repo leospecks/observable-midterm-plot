@@ -38,6 +38,7 @@ Attach `midterms.csv` to the notebook first.
 | `check_coverage.py` | Checks which free sources have county-level House results for each state and year |
 | `coverage.csv`, `coverage.md` | Output of `check_coverage.py` |
 | `DATA_SOURCES.md` | Where the data comes from, known gaps, and how it was checked |
+| `headshots/` | Bush and Obama headshots for the timeline (see `DATA_SOURCES.md`) |
 
 ## Rebuild the data
 
