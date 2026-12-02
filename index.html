@@ -240,9 +240,12 @@ chart = {
   const towardPresident = national === null ? null : national * (president.party === "D" ? 1 : -1);
   const sourceLabels = {
     MEDSL: "Source: MIT Election Data + Science Lab precinct returns, summed to counties.",
+    OpenElections: "Source: OpenElections (official results collected by volunteers), summed to counties.",
     PLACEHOLDER: "PLACEHOLDER DATA, not real results."
   };
-  const sourceText = [...new Set(selected.map(d => d.source))].map(s => sourceLabels[s] ?? `Source: ${s}.`).join(" ");
+  const statesWithData = new Set(selected.map(d => d.state)).size;
+  const sourceText = [...new Set(selected.map(d => d.source))].map(s => sourceLabels[s] ?? `Source: ${s}.`).join(" ")
+    + ` ${statesWithData} of 50 states have data for ${electionYear}.`;
   const pts = x => `${(Math.abs(x) * 100).toFixed(1)} pts`;
   const swingByFips = new Map(selected.map(d => [d.fips, d]));
   const tipText = d => [
