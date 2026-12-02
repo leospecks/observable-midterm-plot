@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midterm swing map — local preview</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@observablehq/inputs@0.12/dist/index.css">
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 24px auto; max-width: 1000px; padding: 0 16px; color: #222; }
+  .cell { margin: 8px 0; }
+  .cell:empty { display: none; }
+  .error { color: #b00020; font-family: monospace; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="notebook"></div>
+
+<!--
+  ============================================================================
+  NOTEBOOK CELLS
+  Everything inside this block is written exactly like Observable cells.
+  cells.md contains the same cells, in the same order, ready to paste.
+  Only the "data" cell differs (d3.csv locally vs FileAttachment in Observable),
+  plus the topojson import (an ES import below vs a require cell in Observable).
+  The chart, spike, path, features and padding cells are adapted from
+  https://observablehq.com/@kushleshkumar/a-better-way-to-visualize-us-elections-2020-results
+  ============================================================================
+-->
+<script type="text/plain" id="cells">
+// ---- CELL: data ----
+data = d3.csv("midterms.csv", d3.autoType)
+
+// ---- CELL: us ----
+us = d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json")
+
+// ---- CELL: presidents ----
+presidents = new Map([
+  [2006, {name: "George W. Bush", party: "R"}],
+  [2010, {name: "Barack Obama", party: "D"}],
+  [2014, {name: "Barack Obama", party: "D"}],
+  [2018, {name: "Donald Trump", party: "R"}],
+  [2022, {name: "Joe Biden", party: "D"}],
+  [2026, {name: "Donald Trump", party: "R"}]
+])
+
+// ---- CELL: path ----
+path = d3.geoPath()
+
+// ---- CELL: features ----
+features = new Map(topojson.feature(us, us.objects.counties).features.map(d => [d.id, d]))
+
+// ---- CELL: spike ----
+spike = (length, width = 7) => `M${-width / 2},0L0,${-length}L${width / 2},0`
+
+// ---- CELL: bar ----
+bar = (length, width = 5.5) => `M${-width / 2},0V${-length}H${width / 2}V0`
+
+// ---- CELL: padding ----
+padding = 2
+
+// ---- CELL: results ----
+results = {
+  const fips = d => String(d.fips).padStart(5, "0");
+  const districtKey = d => `${d.state}|${d.district}|${d.year}`;
+
+  // A district is uncontested in a year if Democrats or Republicans got under 1% of its two-party vote
+  // (no candidate on the ballot; at most a few write-ins labelled with that party)
+  const districts = d3.rollup(data, v => ({dem: d3.sum(v, d => d.dem_votes), rep: d3.sum(v, d => d.rep_votes)}), districtKey);
+  const isUncontested = d => {
+    const t = districts.get(districtKey(d));
+    return Math.min(t.dem, t.rep) < 0.01 * (t.dem + t.rep);
+  };
+
+  // Add up all House votes in each county and year (a county can be split across districts)
+  const counties = d3.rollup(data, v => ({
+    county: v[0].county,
+    state: v[0].state,
+    dem: d3.sum(v, d => d.dem_votes),
+    rep: d3.sum(v, d => d.rep_votes),
+    total: d3.sum(v, d => d.total_votes),
+    uncontested: v.some(isUncontested),
+    source: v[0].source ?? "PLACEHOLDER"
+  }), fips, d => d.year);
+
+  const margin = c => (c.dem - c.rep) / c.total;
+  const out = [];
+  for (const [f, years] of counties) {
+    for (const [year, c] of years) {
+      if (!presidents.has(year)) continue;
+      const before = years.get(year - 4);
+      const uncontestedBefore = before ? before.uncontested : false;
+      // Change metrics need a contested race in both this midterm and the previous one
+      const comparable = before && !c.uncontested && !uncontestedBefore;
+      const swing = comparable ? margin(c) - margin(before) : null;
+      const presidentSign = presidents.get(year).party === "D" ? 1 : -1;
+      out.push({
+        fips: f,
+        county: c.county,
+        state: c.state,
+        year,
+        uncontested: c.uncontested,
+        uncontestedBefore,
+        margin: c.uncontested ? null : margin(c),
+        swing,
+        presidentSwing: swing === null ? null : swing * presidentSign,
+        totalVotes: c.uncontested ? null : c.total,
+        turnoutChange: comparable ? c.total / before.total - 1 : null,
+        weight: c.total,
+        source: c.source
+      });
+    }
+  }
+  return out;
+}
+
+// ---- CELL: nationalSwing ----
+nationalSwing = new Map([...presidents.keys()].map(year => {
+  // vote-weighted average swing, using only counties contested in both midterms
+  const rows = results.filter(d => d.year === year && d.swing !== null);
+  return [year, rows.length ? d3.sum(rows, d => d.swing * d.weight) / d3.sum(rows, d => d.weight) : null];
+}))
+
+// ---- CELL: viewof electionYear ----
+viewof electionYear = Inputs.radio([...presidents.keys()].filter(year => results.some(d => d.year === year)), {
+  label: "Midterm",
+  value: d3.max(results, d => d.year),
+  format: year => `${year} · ${presidents.get(year).name}`
+})
+
+// ---- CELL: viewof mapMode ----
+viewof mapMode = Inputs.radio(["Spikes", "Bars", "Filled counties"], {label: "Show as", value: "Spikes"})
+
+// ---- CELL: metrics ----
+metrics = {
+  const pts = v => `${Math.round(v * 100)}`;
+  const pct = v => `${Math.round(v * 100)}%`;
+  const dem = {color: "#0000ff", scheme: d3.schemeBlues[5]};
+  const gop = {color: "#ff0803", scheme: d3.schemeReds[5]};
+  return new Map([
+    ["Swing since previous midterm", {
+      field: "swing",
+      size: d => Math.abs(d.swing),
+      positive: d => d.swing >= 0,
+      length: [0.3, 35],
+      shade: d3.scaleQuantize([0, 0.2], [0, 1, 2, 3, 4]),
+      tickFormat: pts,
+      shadeLabels: ["0", "20+"],
+      unit: "Swing in points",
+      note: "Swing = change in the D−R vote margin since the previous midterm.",
+      pos: {...dem, name: "BLUE", text: "Swung Democratic"},
+      neg: {...gop, name: "RED", text: "Swung Republican"}
+    }],
+    ["Swing toward president's party", {
+      field: "presidentSwing",
+      size: d => Math.abs(d.presidentSwing),
+      positive: d => d.presidentSwing >= 0,
+      length: [0.3, 35],
+      shade: d3.scaleQuantize([0, 0.2], [0, 1, 2, 3, 4]),
+      tickFormat: pts,
+      shadeLabels: ["0", "20+"],
+      unit: "Swing in points",
+      note: "Swing in the president's party's vote margin since the previous midterm, so every president is on the same scale.",
+      pos: {name: "GREEN", text: "Toward president", color: "#1b7837", scheme: d3.schemeGreens[5]},
+      neg: {name: "PURPLE", text: "Away from president", color: "#762a83", scheme: d3.schemePurples[5]}
+    }],
+    ["Winner and margin", {
+      field: "margin",
+      size: d => Math.abs(d.margin),
+      positive: d => d.margin >= 0,
+      length: [0.8, 35],
+      shade: d3.scaleQuantize([0, 0.6], [0, 1, 2, 3, 4]),
+      tickFormat: pts,
+      shadeLabels: ["0", "60+"],
+      unit: "Margin in points",
+      note: "Margin = Democratic minus Republican share of all votes cast in the county.",
+      pos: {...dem, name: "BLUE", text: "Democrat won"},
+      neg: {...gop, name: "RED", text: "Republican won"}
+    }],
+    ["Total votes", {
+      field: "totalVotes",
+      size: d => d.totalVotes,
+      positive: d => d.margin >= 0,
+      length: [d3.max(results, d => d.totalVotes), 200],
+      shade: d3.scaleQuantile(results.filter(d => d.totalVotes !== null).map(d => d.totalVotes), [0, 1, 2, 3, 4]),
+      tickFormat: d3.format(".1s"),
+      shadeLabels: ["fewer", "more"],
+      unit: "Total county votes",
+      note: "Total votes cast in the county; colour shows which party won it.",
+      pos: {...dem, name: "BLUE", text: "Democrat won"},
+      neg: {...gop, name: "RED", text: "Republican won"}
+    }],
+    ["Change in turnout", {
+      field: "turnoutChange",
+      size: d => Math.abs(d.turnoutChange),
+      positive: d => d.turnoutChange >= 0,
+      length: [0.5, 35],
+      shade: d3.scaleQuantize([0, 0.3], [0, 1, 2, 3, 4]),
+      tickFormat: pct,
+      shadeLabels: ["0%", "30%+"],
+      unit: "Change in votes",
+      note: "Turnout change = total votes compared with the previous midterm.",
+      pos: {name: "TEAL", text: "More voters", color: "#01665e", scheme: d3.schemeBuGn[5]},
+      neg: {name: "ORANGE", text: "Fewer voters", color: "#d95f0e", scheme: d3.schemeOranges[5]}
+    }]
+  ]);
+}
+
+// ---- CELL: viewof metric ----
+viewof metric = Inputs.select(metrics, {label: "Metric"})
+
+// ---- CELL: selected ----
+selected = results
+  .filter(d => d.year === electionYear)
+  .map(d => ({...d, position: features.has(d.fips) ? path.centroid(features.get(d.fips)) : null}))
+
+// ---- CELL: length ----
+length = d3.scaleLinear([0, metric.length[0]], [0, metric.length[1]]).clamp(true)
+
+// ---- CELL: chart ----
+chart = {
+  const width = 975;
+  const height = 660;
+  const nationalStroke = 0.5;
+  const countyStroke = .2;
+  const statePathColor = "black";
+  const stateStroke = .5;
+  const stateFillColor = "white";
+  const spikes = mapMode !== "Filled counties"; // true for both Spikes and Bars
+  const shape = mapMode === "Bars" ? bar : spike;
+  const shapeName = mapMode === "Bars" ? "BAR" : "SPIKE";
+  const side = d => (metric.positive(d) ? metric.pos : metric.neg);
+  const uncontestedColor = "#b0b0b0";
+  const noDataColor = "#eee";
+  const hasValue = d => d[metric.field] !== null;
+  // greyed out because of an uncontested race (this year, or the previous midterm for change metrics)
+  const greyedOut = d => !hasValue(d) && (d.uncontested || d.uncontestedBefore);
+
+  const president = presidents.get(electionYear);
+  const national = nationalSwing.get(electionYear);
+  const towardPresident = national === null ? null : national * (president.party === "D" ? 1 : -1);
+  const sourceLabels = {
+    MEDSL: "Source: MIT Election Data + Science Lab precinct returns, summed to counties.",
+    PLACEHOLDER: "PLACEHOLDER DATA, not real results."
+  };
+  const sourceText = [...new Set(selected.map(d => d.source))].map(s => sourceLabels[s] ?? `Source: ${s}.`).join(" ");
+  const pts = x => `${(Math.abs(x) * 100).toFixed(1)} pts`;
+  const swingByFips = new Map(selected.map(d => [d.fips, d]));
+  const tipText = d => [
+    `${d.county} County, ${d.state}`,
+    d.uncontested
+      ? `Uncontested House race in ${d.year} (no Democrat or no Republican)`
+      : `Winner in ${d.year}: ${d.margin >= 0 ? "D" : "R"} by ${pts(d.margin)}`,
+    d.uncontestedBefore && !d.uncontested ? `Uncontested House race in ${d.year - 4}, so no swing` : null,
+    d.swing !== null ? `Swing since ${d.year - 4}: ${pts(d.swing)} toward ${d.swing >= 0 ? "Democrats" : "Republicans"}` : null,
+    d.presidentSwing !== null ? `Swing toward president's party: ${d.presidentSwing >= 0 ? "+" : "−"}${pts(d.presidentSwing)}` : null,
+    d.totalVotes !== null ? `Total votes: ${d3.format(",")(d.totalVotes)}` +
+      (d.turnoutChange !== null ? ` (${d.turnoutChange >= 0 ? "+" : "−"}${Math.abs(Math.round(d.turnoutChange * 100))}% vs ${d.year - 4})` : "") : null
+  ].filter(line => line !== null).join("\n");
+
+  const zoom = d3.zoom()
+      .scaleExtent([1, 8])
+      .on("zoom", zoomed);
+
+  const svg = d3.create("svg")
+      .attr("viewBox", [0, 0, width, height])
+      .on("click", reset);
+
+  //BACKGROUND MADE WHITE
+  svg.append("rect")
+    .attr("width", "100%")
+    .attr("height", "100%")
+    .attr("fill", "white")
+    .attr("fill-opacity", 1);
+
+  const g = svg.append("g");
+
+  const statesView = g.append("g")
+      .attr("fill", stateFillColor)
+      .attr("fill-opacity", 0.2)
+      .attr("cursor", "pointer")
+    .selectAll("path")
+    .data(topojson.feature(us, us.objects.states).features)
+    .join("path")
+      .on("click", clicked)
+      .attr("d", path);
+
+  //DISPLAY STATE NAME
+  statesView.append("title")
+      .text(d => d.properties.name);
+
+  // COUNTY FILLS: every county in "Filled counties" mode; only the greyed-out uncontested ones with spikes or bars
+  {
+    g.append("g")
+      .attr("cursor", "pointer")
+    .selectAll("path")
+    .data([...features.values()].filter(f => !spikes || (swingByFips.has(f.id) && greyedOut(swingByFips.get(f.id)))))
+    .join("path")
+      .attr("d", path)
+      .attr("fill", f => {
+        const d = swingByFips.get(f.id);
+        if (!d) return noDataColor;
+        if (greyedOut(d)) return uncontestedColor;
+        if (!hasValue(d)) return noDataColor;
+        return side(d).scheme[metric.shade(metric.size(d))];
+      })
+      .on("click", function(event, f) {
+        const state = statesView.filter(s => s.id === f.id.slice(0, 2));
+        clicked.call(state.node(), event, state.datum());
+      })
+    .append("title")
+      .text(f => (swingByFips.has(f.id) ? tipText(swingByFips.get(f.id)) : `${f.properties.name}: no data`));
+  }
+
+  // STATE LEVEL PATH
+  g.append("path")
+      .attr("fill", "none")
+      .attr("stroke", statePathColor)
+      .attr("stroke-opacity", .5)
+      .attr("stroke-linejoin", "round")
+      .attr("stroke-width", stateStroke)
+      .attr("d", path(topojson.mesh(us, us.objects.states, (a, b) => a !== b)));
+
+  // COUNTY LEVEL SPIKES OR BARS (not in "Filled counties" mode)
+  if (spikes) {
+    g.append("g")
+      .attr("fill-opacity", 0.3)
+      .attr("stroke-opacity", 1)
+    .selectAll("path")
+    .data(selected
+        .filter(d => d.position && hasValue(d))
+        .sort((a, b) => d3.ascending(a.position[1], b.position[1])
+            || d3.ascending(a.position[0], b.position[0])))
+    .join("path")
+      .attr("transform", d => `translate(${d.position})`)
+      .attr("d", d => shape(length(metric.size(d))))
+      .attr("fill", d => side(d).color)
+      .attr("stroke", d => side(d).color)
+    .append("title")
+      .text(tipText);
+  }
+
+  //NATION LEVEL PATH
+  g.append("path")
+      .datum(topojson.feature(us, us.objects.nation))
+      .attr("fill", "none")
+      .attr("stroke", "#444")
+      .attr("fill-opacity", 1)
+      .attr("stroke-linejoin", "round")
+      .attr("stroke-width", nationalStroke)
+      .attr("d", path);
+
+  //COUNTY LEVEL PATH
+  g.append("path")
+      .datum(topojson.mesh(us, us.objects.counties, (a, b) => a !== b))
+      .attr("fill", "none")
+      .attr("stroke", "gray")
+      .attr("fill-opacity", .2)
+      .attr("stroke-linejoin", "round")
+      .attr("stroke-width", countyStroke)
+      .attr("d", path);
+
+  //Defining label here for use within zoom at state level function for visibility
+  const label = g.insert("rect", "text");
+
+  // STATE TEXT
+  const stateText = g.append("text")
+    .attr("x", 20)
+    .attr("y", 20)
+    .attr("font-family", "Helvetica")
+    .attr("font-size", 32)
+    .attr("font-weight", "bold")
+    .attr("fill", "black")
+    .text("State")
+    .attr("visibility", "hidden");
+
+  //LEGEND
+  if (spikes) {
+    const legend = g.append("g")
+        .attr("fill", "#777")
+        .attr("text-anchor", "middle")
+        .attr("font-family", "sans-serif")
+        .attr("font-size", 8)
+        .style("fill", "black")
+      .selectAll("g")
+      .data(length.ticks(3).slice(1).reverse())
+      .join("g")
+        .attr("transform", (d, i) => `translate(${width - (i + 2) * 24}, 475)`);
+
+    legend.append("path")
+        .attr("fill", "black")
+        .attr("fill-opacity", 0.3)
+        .attr("stroke", "black")
+        .attr("d", d => shape(length(d)));
+
+    legend.append("text")
+        .attr("dy", "1.3em")
+        .attr("font-size", 9)
+        .text(metric.tickFormat);
+  } else {
+    const swatches = g.append("g")
+        .attr("transform", `translate(${width - (3.5 + 2) * 24}, 440)`);
+    [metric.pos.scheme, metric.neg.scheme].forEach((scheme, row) => {
+      swatches.selectAll(null)
+        .data(scheme)
+        .join("rect")
+          .attr("x", (d, i) => i * 22)
+          .attr("y", row * 14)
+          .attr("width", 20)
+          .attr("height", 12)
+          .attr("fill", d => d);
+    });
+    swatches.append("text")
+        .attr("y", 40)
+        .attr("font-family", "sans-serif")
+        .attr("font-size", 9)
+        .text(metric.shadeLabels[0]);
+    swatches.append("text")
+        .attr("x", 5 * 22 - 2)
+        .attr("y", 40)
+        .attr("text-anchor", "end")
+        .attr("font-family", "sans-serif")
+        .attr("font-size", 9)
+        .text(metric.shadeLabels[1]);
+  }
+
+  // TEXT FOR SPIKE LENGTH / SHADE EXPLANATION
+  const spikeText = g.append("text")
+    .text(spikes ? `${shapeName} LENGTH = ` : "SHADE = ")
+    .attr("y", 475 + 35)
+    .attr("x", width - (3.5 + 2) * 24)
+    .style("font-family", "monospace")
+    .style("font-size", 12)
+    .attr("font-weight", 600)
+    .style("fill", "#444");
+
+  spikeText.append("tspan")
+    .text(metric.unit)
+    .attr("dy", "1.3em")
+    .attr("x", width - (3.5 + 2) * 24)
+    .style("font-family", "monospace")
+    .style("font-size", 12)
+    .attr("font-weight", 300)
+    .style("fill", "#444");
+
+  // LEGEND FOR UNCONTESTED (GREY) COUNTIES
+  g.append("rect")
+    .attr("x", width - (3.5 + 2) * 24)
+    .attr("y", 475 + 64)
+    .attr("width", 12)
+    .attr("height", 12)
+    .attr("fill", uncontestedColor);
+
+  const uncontestedText = g.append("text")
+    .text("UNCONTESTED")
+    .attr("x", width - (3.5 + 2) * 24 + 18)
+    .attr("y", 475 + 74)
+    .style("font-family", "monospace")
+    .style("font-size", 12)
+    .attr("font-weight", 600)
+    .style("fill", "#444");
+
+  uncontestedText.append("tspan")
+    .text("No D or no R running")
+    .attr("x", width - (3.5 + 2) * 24)
+    .attr("dy", "1.3em")
+    .attr("font-weight", 300);
+
+  // TITLE: WHICH MIDTERM AND WHICH PRESIDENT (replaces the candidate photos)
+  const titleText = svg.append("text")
+    .text(`${electionYear} MIDTERM`)
+    .attr("x", 20)
+    .attr("y", 28)
+    .style("font-family", "monospace")
+    .style("font-size", 20)
+    .attr("font-weight", 600)
+    .style("fill", "#222")
+    .attr("stroke", "white")
+    .attr("stroke-width", 4)
+    .attr("paint-order", "stroke");
+
+  titleText.append("tspan")
+    .text(towardPresident === null
+      ? `${president.name} (${president.party}): no ${electionYear - 4} results in the data to compare with yet`
+      : `${president.name} (${president.party}): ${pts(towardPresident)} ${towardPresident >= 0 ? "toward" : "away from"} his party vs ${electionYear - 4} (contested counties)`)
+    .attr("x", 20)
+    .attr("dy", "1.4em")
+    .style("font-size", 12)
+    .attr("font-weight", 300)
+    .style("fill", "#444");
+
+  // TEXTS FOR THE TWO COLOURS --- TOP
+  const posText = g.append("text")
+    .text(`${metric.pos.name} ${spikes ? `${shapeName}S` : "COUNTIES"}`)
+    .attr("y", 25)
+    .attr("x", 600)
+    .style("font-family", "monospace")
+    .style("font-size", 15)
+    .attr("font-weight", 600)
+    .style("fill", metric.pos.color);
+
+  posText.append("tspan")
+    .text(metric.pos.text)
+    .attr("dy", "1.3em")
+    .attr("x", 600)
+    .attr("font-weight", 300)
+    .style("fill", "#444");
+
+  const negText = g.append("text")
+    .text(`${metric.neg.name} ${spikes ? `${shapeName}S` : "COUNTIES"}`)
+    .attr("y", 25)
+    .attr("x", 600 + 190)
+    .style("font-family", "monospace")
+    .style("font-size", 15)
+    .attr("font-weight", 600)
+    .style("fill", metric.neg.color);
+
+  negText.append("tspan")
+    .text(metric.neg.text)
+    .attr("dy", "1.3em")
+    .attr("x", 600 + 190)
+    .attr("font-weight", 300)
+    .style("fill", "#444");
+
+  // MESSAGE WHEN THERE IS NOTHING TO SHOW (e.g. a swing metric for the first year in the data)
+  if (!selected.some(hasValue)) {
+    svg.append("text")
+      .text(["swing", "presidentSwing", "turnoutChange"].includes(metric.field)
+        ? `This metric compares with ${electionYear - 4}, which is not in the data yet.`
+        : `No data for this metric in ${electionYear}.`)
+      .attr("x", width / 2)
+      .attr("y", height / 2)
+      .attr("text-anchor", "middle")
+      .style("font-family", "monospace")
+      .style("font-size", 16)
+      .attr("font-weight", 600)
+      .style("fill", "#444")
+      .attr("stroke", "white")
+      .attr("stroke-width", 4)
+      .attr("paint-order", "stroke");
+  }
+
+  // FOOTNOTE: data source, then what the metric means
+  const footnote = svg.append("text")
+    .attr("y", height - 24)
+    .style("font-family", "monospace")
+    .style("font-size", 10)
+    .style("fill", "#777");
+  footnote.append("tspan").attr("x", 20).text(sourceText);
+  footnote.append("tspan").attr("x", 20).attr("dy", "1.3em").text(`${metric.note} Click a state to zoom.`);
+
+  svg.call(zoom);
+
+  function reset() {
+    statesView.transition().style("fill", null);
+    svg.transition().duration(750).call(
+      zoom.transform,
+      d3.zoomIdentity,
+      d3.zoomTransform(svg.node()).invert([width / 2, height / 2])
+    );
+    stateText.attr("visibility", "hidden");
+    label.attr("visibility", "hidden");
+  }
+
+  function clicked(event, d) {
+    const [[x0, y0], [x1, y1]] = path.bounds(d);
+    event.stopPropagation();
+    statesView.transition().style("fill", "gray");
+    d3.select(this).transition().style("fill", "white");
+    svg.transition().duration(750).call(
+      zoom.transform,
+      d3.zoomIdentity
+        .translate(width / 2, height / 2)
+        .scale(Math.min(8, 0.9 / Math.max((x1 - x0) / width, (y1 - y0) / height)))
+        .translate(-(x0 + x1) / 2, -(y0 + y1) / 2),
+      d3.pointer(event, svg.node())
+    );
+
+    const bbox = d3.select(this).node().getBBox();
+
+    stateText
+      .attr("visibility", "visible")
+      .attr("x", bbox.x)
+      .attr("y", bbox.y)
+      .attr("font-size", bbox.height / 20)
+      .text(d.properties.name);
+
+    const bboxT = stateText.node().getBBox();
+
+    label
+      .attr("visibility", "visible")
+      .attr("x", bboxT.x - padding)
+      .attr("y", bboxT.y - padding)
+      .attr("height", bboxT.height + 2 * padding)
+      .attr("width", bboxT.width + 2 * padding)
+      .attr("fill", "yellow")
+      .attr("fill-opacity", 0.3);
+  }
+
+  function zoomed(event) {
+    const {transform} = event;
+    g.attr("transform", transform);
+    g.attr("stroke-width", 1 / transform.k);
+  }
+
+  return svg.node();
+}
+</script>
+
+<!-- ============================================================================
+  LOCAL LOADER — not part of the notebook. It plays the role Observable plays
+  online: it runs the cells above reactively using the real Observable runtime
+  and parser, with D3 / Inputs / topojson loaded as ES modules from a CDN.
+============================================================================= -->
+<script type="module">
+import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
+import * as Inputs from "https://cdn.jsdelivr.net/npm/@observablehq/inputs@0.12/+esm";
+import * as topojson from "https://cdn.jsdelivr.net/npm/topojson-client@3/+esm";
+import {Runtime} from "https://cdn.jsdelivr.net/npm/@observablehq/runtime@5/+esm";
+import {parseCell} from "https://cdn.jsdelivr.net/npm/@observablehq/parser@6/+esm";
+
+const builtins = {d3: () => d3, Inputs: () => Inputs, topojson: () => topojson};
+const runtime = new Runtime(builtins);
+const main = runtime.module();
+const root = document.querySelector("#notebook");
+
+// Split the text block into cells on the "// ---- CELL: name ----" markers.
+const source = document.querySelector("#cells").textContent;
+const cells = source.split(/^\/\/ ---- CELL: .* ----$/m).map(s => s.trim()).filter(Boolean);
+
+// Turns an <input>-like element into a stream of values (what Observable's viewof does).
+function* inputValue(element) {
+  let resolve = null, pending = false;
+  const onInput = () => { if (resolve) { resolve(element.value); resolve = null; } else pending = true; };
+  element.addEventListener("input", onInput);
+  try {
+    yield element.value;
+    while (true) {
+      if (pending) { pending = false; yield element.value; }
+      else yield new Promise(r => (resolve = r));
+    }
+  } finally {
+    element.removeEventListener("input", onInput);
+  }
+}
+
+// Shows a cell's value only if it is a DOM element (controls and the chart).
+function observer(name) {
+  const div = root.appendChild(document.createElement("div"));
+  div.className = "cell";
+  return {
+    fulfilled(value) { div.replaceChildren(...(value instanceof Node ? [value] : [])); },
+    rejected(error) { div.className = "cell error"; div.textContent = `${name}: ${error.message ?? error}`; console.error(name, error); }
+  };
+}
+
+const AsyncFunction = (async () => {}).constructor;
+for (const text of cells) {
+  const cell = parseCell(text);
+  const isView = cell.id?.type === "ViewExpression";
+  const name = isView ? cell.id.id.name : cell.id?.name;
+  const inputs = [...new Set(cell.references.map(r => r.name))];
+  const body = cell.body.type === "BlockStatement"
+    ? text.slice(cell.body.start + 1, cell.body.end - 1)
+    : `return (${text.slice(cell.body.start, cell.body.end)});`;
+  const fn = new (cell.async ? AsyncFunction : Function)(...inputs, body);
+  if (isView) {
+    main.variable(observer(`viewof ${name}`)).define(`viewof ${name}`, inputs, fn);
+    main.variable(true).define(name, [`viewof ${name}`], inputValue);
+  } else {
+    main.variable(observer(name)).define(name, inputs, fn);
+  }
+}
+</script>
+</body>
+</html>
