@@ -27,6 +27,14 @@
   ============================================================================
 -->
 <script type="text/plain" id="cells">
+// ---- CELL: title ----
+title = {
+  const h1 = document.createElement("h1");
+  h1.textContent = "Midterm House Races";
+  h1.style.cssText = "font: 600 36px/1.2 monospace; margin: 0 0 4px; color: #222;";
+  return h1;
+}
+
 // ---- CELL: data ----
 data = d3.csv("midterms.csv", d3.autoType)
 

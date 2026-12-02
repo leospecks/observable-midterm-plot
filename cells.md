@@ -4,7 +4,20 @@ Paste these into a new observablehq.com notebook **in this order**, one cell eac
 Copy only the code inside each grey block (not the note above it).
 First attach `midterms.csv` to the notebook (Files pane, the paperclip icon, then add the file), or the `data` cell will error. Attach `headshots/bush.png` and `headshots/obama.png` the same way (as bush.png and obama.png) for the timeline.
 
-## 1. `topojson`
+## 1. `title`
+
+The heading above the timeline and map. The map shows U.S. House races only (no Senate or governor races).
+
+```js
+title = {
+  const h1 = document.createElement("h1");
+  h1.textContent = "Midterm House Races";
+  h1.style.cssText = "font: 600 36px/1.2 monospace; margin: 0 0 4px; color: #222;";
+  return h1;
+}
+```
+
+## 2. `topojson`
 
 Loads topojson-client, which turns the US atlas TopoJSON into GeoJSON shapes. (d3 and Inputs are built in; topojson is required explicitly to be safe.)
 
@@ -12,7 +25,7 @@ Loads topojson-client, which turns the US atlas TopoJSON into GeoJSON shapes. (d
 topojson = require("topojson-client@3")
 ```
 
-## 2. `data`
+## 3. `data`
 
 Loads the attached county results CSV. Built by build_midterms.py. One row per county, House district and midterm year: fips, county, state, year, district, dem_votes, rep_votes, other_votes, total_votes, source. `typed: true` turns numbers into numbers.
 
@@ -20,7 +33,7 @@ Loads the attached county results CSV. Built by build_midterms.py. One row per c
 data = FileAttachment("midterms.csv").csv({typed: true})
 ```
 
-## 3. `us`
+## 4. `us`
 
 Loads the pre-projected US counties map (us-atlas, Albers USA projection already applied).
 
@@ -28,7 +41,7 @@ Loads the pre-projected US counties map (us-atlas, Albers USA projection already
 us = d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json")
 ```
 
-## 4. `headshots`
+## 5. `headshots`
 
 The Bush and Obama headshots. First attach `headshots/bush.png` and `headshots/obama.png` from this repo to the notebook (Files pane, keep the names bush.png and obama.png).
 
@@ -41,7 +54,7 @@ headshots = {
 }
 ```
 
-## 5. `presidents`
+## 6. `presidents`
 
 Which president was in office for each midterm on the timeline, and their headshot. These years become the timeline options.
 
@@ -63,7 +76,7 @@ presidents = {
 }
 ```
 
-## 6. `path`
+## 7. `path`
 
 Path generator. No projection is needed because the atlas is already projected (from the original notebook).
 
@@ -71,7 +84,7 @@ Path generator. No projection is needed because the atlas is already projected (
 path = d3.geoPath()
 ```
 
-## 7. `features`
+## 8. `features`
 
 County shapes keyed by 5-digit FIPS code (from the original notebook).
 
@@ -79,7 +92,7 @@ County shapes keyed by 5-digit FIPS code (from the original notebook).
 features = new Map(topojson.feature(us, us.objects.counties).features.map(d => [d.id, d]))
 ```
 
-## 8. `spike`
+## 9. `spike`
 
 Draws one spike shape of a given length (from the original notebook).
 
@@ -87,7 +100,7 @@ Draws one spike shape of a given length (from the original notebook).
 spike = (length, width = 7) => `M${-width / 2},0L0,${-length}L${width / 2},0`
 ```
 
-## 9. `bar`
+## 10. `bar`
 
 Draws one flat-topped bar of a given length, used in Bars mode. The path is left open so the outline runs up the left, across the top and down the right, with no line along the bottom.
 
@@ -95,7 +108,7 @@ Draws one flat-topped bar of a given length, used in Bars mode. The path is left
 bar = (length, width = 5.5) => `M${-width / 2},0V${-length}H${width / 2}V0`
 ```
 
-## 10. `padding`
+## 11. `padding`
 
 Padding around the yellow state-name label shown when you click a state (from the original notebook).
 
@@ -103,7 +116,7 @@ Padding around the yellow state-name label shown when you click a state (from th
 padding = 2
 ```
 
-## 11. `results`
+## 12. `results`
 
 Adds up each county's House votes (a county can span several districts) and works out, per county and midterm: D−R margin, swing since the previous midterm, swing toward the president's party, total votes and turnout change. A county is marked uncontested if any of its districts had no Democrat or no Republican (under 1% of the two-party vote, so stray write-ins don't count); its values are then left empty so the map greys it out. Change metrics also need the previous midterm to be contested. FIPS codes are re-padded to 5 digits because typed parsing drops the leading zero.
 
@@ -163,7 +176,7 @@ results = {
 }
 ```
 
-## 12. `nationalSwing`
+## 13. `nationalSwing`
 
 The nationwide swing for each midterm (vote-weighted, contested counties only), used in the chart subtitle.
 
@@ -175,7 +188,7 @@ nationalSwing = new Map([...presidents.keys()].map(year => {
 }))
 ```
 
-## 13. `viewof electionYear`
+## 14. `viewof electionYear`
 
 The timeline: click a president's headshot to pick which midterm to show (only years that are in the data). Republican presidents sit above the line, Democrats below.
 
@@ -330,7 +343,7 @@ viewof electionYear = {
 }
 ```
 
-## 14. `viewof mapMode`
+## 15. `viewof mapMode`
 
 Choose spikes, bars, or filled (choropleth) counties.
 
@@ -338,7 +351,7 @@ Choose spikes, bars, or filled (choropleth) counties.
 viewof mapMode = Inputs.radio(["Spikes", "Bars", "Filled counties"], {label: "Show as", value: "Spikes"})
 ```
 
-## 15. `metrics`
+## 16. `metrics`
 
 The metrics in the dropdown. Each names its value in `results` (`field`) and says how big a county's spike or shade is, which of two colours it gets, and its legend text. Add a new entry here to add a metric.
 
@@ -418,7 +431,7 @@ metrics = {
 }
 ```
 
-## 16. `viewof metric`
+## 17. `viewof metric`
 
 The metric dropdown.
 
@@ -426,7 +439,7 @@ The metric dropdown.
 viewof metric = Inputs.select(metrics, {label: "Metric"})
 ```
 
-## 17. `selected`
+## 18. `selected`
 
 Just the counties for the chosen midterm, with each county's centre point for placing spikes.
 
@@ -436,7 +449,7 @@ selected = results
   .map(d => ({...d, position: features.has(d.fips) ? path.centroid(features.get(d.fips)) : null}))
 ```
 
-## 18. `length`
+## 19. `length`
 
 Spike length scale for the chosen metric. Fixed across years so midterms are comparable.
 
@@ -444,7 +457,7 @@ Spike length scale for the chosen metric. Fixed across years so midterms are com
 length = d3.scaleLinear([0, metric.length[0]], [0, metric.length[1]]).clamp(true)
 ```
 
-## 19. `chart`
+## 20. `chart`
 
 The map, adapted from the original notebook's D3 code: same colours, borders, spike style, legend and click-a-state-to-zoom. Spikes mode: blue/red spikes, length = size of swing. Filled counties mode: counties shaded by swing.
 
