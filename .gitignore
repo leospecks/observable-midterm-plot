@@ -1,5 +1,4 @@
-# downloaded source files (rebuild with: python build_midterms.py / python check_coverage.py)
+# downloaded source files (rebuild with: python build_midterms.py)
 data_cache/
-coverage_cache/
 __pycache__/
 *.part

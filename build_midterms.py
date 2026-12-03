@@ -4,12 +4,14 @@ Download real U.S. House midterm results and turn them into midterms.csv for the
 Sources
   - 2018, 2022: MIT Election Data + Science Lab (MEDSL) precinct returns
         github.com/MEDSL/2018-elections-official, github.com/MEDSL/2022-elections-official
-  - 2002, 2006, 2010, 2014, 2026: OpenElections, official results collected by volunteers
+  - 2002, 2006, 2010, 2014: Paul Heideman's county-level results, v1.0.0 (doi.org/10.5281/zenodo.22976553),
+        used for a state when at least half its districts match the official totals
+    (2002 is only used as the comparison year for the 2006 swing.)
+  - 2002-2014 where Heideman doesn't match, and 2026: OpenElections, official results collected by volunteers
         github.com/openelections/openelections-data-XX (one repository per state), and the older,
         standardised github.com/openelections/openelections-results-XX (fills MD, NC, VA, WI, FL, ...)
-    (2002 is only used as the comparison year for the 2006 swing.)
   - 2018, 2022: districts missing from the MEDSL files or far from the official totals are taken from
-        OpenElections where OpenElections matches (e.g. New York 2018, Utah 2018, Michigan 2022).
+        Heideman, then OpenElections, where they match (e.g. Indiana 2022, New York 2018, Michigan 2022).
   - 2026: MEDSL Parquet files (github.com/MEDSL/2026-elections-official) for states OpenElections lacks;
         reading them needs duckdb or pyarrow (optional, `pip install duckdb`), everything else is standard library.
 
