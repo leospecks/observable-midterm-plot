@@ -53,6 +53,7 @@ skipped and the report says so.
 
 ## Credits
 
+- **County election data:** Paul Heideman, [U.S. county-level election results, 1990–2024, v1.0.0](https://doi.org/10.5281/zenodo.22976553), CC BY 4.0. The release's `SOURCES.csv` lists the underlying state sources and their terms.
 - **Election data:** [MIT Election Data + Science Lab](https://electionlab.mit.edu/) (MEDSL), precinct-level
   returns for 2018, 2022 and 2026 and official district totals for checking 2002–2014;
   [OpenElections](https://openelections.net/) for 2002–2014 and 2026; the [FEC](https://www.fec.gov/)'s official

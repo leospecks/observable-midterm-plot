@@ -1,5 +1,18 @@
 # Data sources: U.S. House midterm results by county (free sources only)
 
+## Additional county results
+
+The build now uses Paul Heideman, *U.S. county-level election results: President, U.S. House and U.S. Senate,
+1990–2024*, v1.0.0, [Zenodo](https://doi.org/10.5281/zenodo.22976553),
+[source and documentation](https://github.com/pmheideman/us-county-election-results), CC BY 4.0. The release's
+`SOURCES.csv` identifies the upstream state records and their terms. The build downloads the candidate-level
+file, aggregates by county and district, and uses districts whose Democratic and Republican totals match its
+official reference within the existing tolerance. For 2002–2014 it prefers this source when at least half the
+state's districts match, otherwise it tries OpenElections; for 2018 and 2022 it fills missing or mismatching
+MEDSL districts before trying OpenElections. Blank district identifiers cannot be mapped and are skipped.
+The source covers the contiguous 48 states through 2024, so it does not fill Alaska, Hawaii or 2026 gaps.
+Coverage figures below describe the earlier build and should be refreshed from the new `midterms_report.md`.
+
 Coverage checked on 2026-12-01 (with `check_coverage.py`) against the public GitHub repositories of
 [OpenElections](https://github.com/openelections) (one `openelections-data-XX` repo per state) and the
 [MIT Election Data + Science Lab (MEDSL)](https://github.com/MEDSL).

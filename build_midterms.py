@@ -931,16 +931,68 @@ def check_against_reference(st, year, districts, reference, problems, strict):
 
 # ---------------------------------------------------------------------------- one state-year
 
+COUNTY_RESULTS_URL = "https://github.com/pmheideman/us-county-election-results/releases/download/v1.0.0/us_county_results_long.csv"
+_county_results = {}
+
+
+def county_results(cache_dir):
+    """Load Heideman's candidate-level county/district returns once per build."""
+    if cache_dir not in _county_results:
+        results = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
+        path = download(COUNTY_RESULTS_URL, cache_dir)
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                year = to_int(row['year'])
+                if row['office'] != 'house' or year not in (2002, 2006, 2010, 2014, 2018, 2022):
+                    continue
+                fips, district, votes = clean_fips(row['county_fips']), clean_district(row['district']), to_int(row['votes'])
+                if not fips or not district or votes is None or votes < 0:
+                    continue
+                party = {'DEM': 0, 'REP': 1}.get(row['party_group'], 2)
+                results[(year, row['state_po'])][(fips, district)][party] += votes
+        _county_results[cache_dir] = results
+    return _county_results[cache_dir]
+
+
+def fill_from_county_results(st, year, data, cache_dir, reference, problems):
+    """Replace missing or mismatching whole districts only when the replacement matches official totals."""
+    if reference is None or (year, st) in REFERENCE_ERRORS:
+        return data, set()
+    candidate = county_results(cache_dir).get((year, st), {})
+    ours, theirs = district_totals(data), district_totals(candidate)
+    official = {d: v for (s, d), v in reference.items() if s == st and not v[2]}
+    filled = {d for d, ref in official.items() if d in theirs and district_matches(theirs[d], ref)
+              and (d not in ours or not district_matches(ours[d], ref))}
+    if filled:
+        data = {k: v for k, v in data.items() if k[1] not in filled}
+        data.update({k: v for k, v in candidate.items() if k[1] in filled})
+        problems.append(f"{st} {year}: districts {', '.join(sorted(filled))} filled from Heideman county results, checked against official totals")
+    return data, filled
+
 def load_state_year(st, year, cache_dir, reference, problems):
     """Return (data, source label, file description) for one state and year."""
     if year in MEDSL_FILES:
         rows = list(read_medsl_state(year, st, cache_dir))
         if not rows:
             problems.append(f"{st} {year}: no regular U.S. House rows in the MEDSL file")
-            return {}, "MEDSL", ""
+            data, _ = fill_from_county_results(st, year, {}, cache_dir, reference, problems)
+            return data, "Heideman" if data else "MEDSL", "county results v1.0.0" if data else ""
         return aggregate(rows, st, year, problems), "MEDSL", "precinct file"
     if year not in MEDSL_PARQUET:
-        return load_openelections(st, year, cache_dir, reference, problems)
+        scratch = []
+        data, filled = fill_from_county_results(st, year, {}, cache_dir, reference, scratch)
+        if data and match_share(st, district_totals(data), reference) >= 0.5:
+            problems.extend(scratch)
+            return data, "Heideman", "county results v1.0.0"
+        try:
+            alternative, source, label = load_openelections(st, year, cache_dir, reference, problems)
+        except (OSError, ValueError) as e:
+            problems.append(f"{st} {year}: OpenElections unavailable ({e})")
+            alternative, source, label = {}, "OpenElections", ""
+        if alternative:
+            return alternative, source, label
+        problems.extend(scratch)
+        return data, "Heideman", "county results v1.0.0" if data else ""
 
     # 2026: OpenElections first; MEDSL where OpenElections has nothing, and as a check where both have the state
     oe_problems = []
@@ -1049,8 +1101,9 @@ def build(years, states, cache_dir, out_path, report_path):
         print(f"{year}:" + ("" if reference else " (no official totals to check against)"), flush=True)
         for st in states:
             data, source, label = load_state_year(st, year, cache_dir, reference, problems)
-            filled = set()
+            filled, county_filled = set(), set()
             if source == "MEDSL" and reference is not None and data:
+                data, county_filled = fill_from_county_results(st, year, data, cache_dir, reference, problems)
                 data, filled = fill_from_openelections(st, year, data, cache_dir, reference, problems)
             districts = district_totals(data)
             if reference is not None and data:
@@ -1058,7 +1111,7 @@ def build(years, states, cache_dir, out_path, report_path):
                     problems.append(f"{st} {year}: not checked, {REFERENCE_ERRORS[(year, st)]}")
                 else:
                     drop = check_against_reference(st, year, districts, reference, problems,
-                                                   strict=source == "OpenElections")
+                                                   strict=source in ("OpenElections", "Heideman"))
                     data = {k: v for k, v in data.items() if k[1] not in drop}
                     for d in drop:
                         districts.pop(d, None)
@@ -1082,7 +1135,7 @@ def build(years, states, cache_dir, out_path, report_path):
             for (fips, district), (dem, rep, other) in sorted(data.items()):
                 output.append([fips, county_names.get(fips, ""), state_names.get(fips[:2], ""), year, district,
                                dem, rep, other, dem + rep + other,
-                               "OpenElections" if district in filled else source])
+                               "OpenElections" if district in filled else "Heideman" if district in county_filled else source])
             print(f"  {st}: {len(districts)}/{seats} districts, {len(uncontested)} uncontested"
                   + (f" [{source}: {label}]" if data else " [no data]"), flush=True)
 
@@ -1095,7 +1148,7 @@ def build(years, states, cache_dir, out_path, report_path):
     lines = ["# midterms.csv build report", "",
              f"Built by `build_midterms.py` for {', '.join(map(str, years))}: MEDSL precinct returns for 2018 and "
              "2022 (with gaps filled from OpenElections), OpenElections data and results repositories for the "
-             "other years, MEDSL for 2026 states OpenElections lacks. The `source` column says which, per row.",
+             "other years, Heideman county results for checked gaps, and MEDSL for 2026 states OpenElections lacks. The `source` column says which, per row.",
              "Checked against official district totals: " +
              ", ".join(f"{y} {'yes' if checked[y] else 'NO'}" for y in years) + ".", "",
              "## Coverage", "",
