@@ -108,6 +108,30 @@ listed in the report.
   Alabama 2014 has 3 of 7 districts). Every one is listed in `midterms_report.md`.
 - **2026:** 12 states so far, and Michigan has 64 of 83 counties.
 
+## Timeline seat changes
+
+The number under each year on the timeline is the change in the president's party's House seats. It is worked out
+from the Clerk of the House's
+[party divisions](https://history.house.gov/Institution/Party-Divisions/Party-Divisions/), which are "as of the
+initial election results" for each Congress, so later deaths, resignations, special elections and party switches
+are not counted. Because of that, some figures differ by one or two from the ones often quoted (2010 is −64 here, not
+−63; 2018 is −42, since North Carolina's 9th district was uncertified when the 116th Congress opened).
+
+| Midterm | President's party | Before (Congress) | After (Congress) | Change |
+|---|---|---|---|---|
+| 2006 | R | 232 (109th) | 202 (110th) | −30 |
+| 2010 | D | 257 (111th) | 193 (112th) | −64 |
+| 2014 | D | 201 (113th) | 188 (114th) | −13 |
+| 2018 | R | 241 (115th) | 199 (116th) | −42 |
+| 2022 | D | 222 (117th) | 213 (118th) | −9 |
+| 2026 | R | 218 (House before the election) | 173 (AP, 2 Dec 2026) | −45 |
+
+**2026 is provisional and counted differently.** The Clerk has no 120th Congress yet, so 2026 uses the −45 that news
+outlets reported (for example Fox News), measured against the House just before the election (218 Republicans), not
+the 220 at the start of the 119th Congress. It rests on the AP count of 2 Dec 2026: Republicans 173 seats, with
+Minnesota's 1st district in a recount and Louisiana's 5th and 6th in 12 December runoffs. Update the `seats` value
+for 2026 in the `presidents` cell of `index.html` once these races are settled.
+
 ## Timeline headshots
 
 - **Trump and Biden:** CNN's 2020 election headshots (`politics-static.cnn.io/2020/static-assets/images/headshots/`),
