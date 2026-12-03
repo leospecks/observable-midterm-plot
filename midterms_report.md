@@ -1,62 +1,62 @@
 # midterms.csv build report
 
-Built by `build_midterms.py` for 2002, 2006, 2010, 2014, 2018, 2022: MEDSL precinct returns for 2018 and 2022 (with gaps filled from OpenElections), OpenElections data and results repositories for the other years, Heideman county results for checked gaps, and MEDSL for 2026 states OpenElections lacks. The `source` column says which, per row.
-Checked against official district totals: 2002 yes, 2006 yes, 2010 yes, 2014 yes, 2018 yes, 2022 yes.
+Built by `build_midterms.py` for 2002, 2006, 2010, 2014, 2018, 2022, 2026: MEDSL precinct returns for 2018 and 2022 (with gaps filled from OpenElections), OpenElections data and results repositories for the other years, Heideman county results for checked gaps, and MEDSL for 2026 states OpenElections lacks. The `source` column says which, per row.
+Checked against official district totals: 2002 yes, 2006 yes, 2010 yes, 2014 yes, 2018 yes, 2022 yes, 2026 NO.
 
 ## Coverage
 
-| State | 2002 | 2006 | 2010 | 2014 | 2018 | 2022 |
-|---|---|---|---|---|---|---|
-| AL | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| AK | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| AZ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| AR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| CA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| CO | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| CT | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ |
-| DE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| FL | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| GA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| HI | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| ID | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| IL | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| IN | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| IA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| KS | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| KY | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| LA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| ME | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MD | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MN | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MS | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MO | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| NE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| NV | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| NH | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| NJ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| NM | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| NY | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| NC | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| ND | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| OH | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| OK | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| OR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| PA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| RI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SC | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SD | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| TN | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| TX | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| UT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| VT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| VA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| WA | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| WV | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| WI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| WY | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| State | 2002 | 2006 | 2010 | 2014 | 2018 | 2022 | 2026 |
+|---|---|---|---|---|---|---|---|
+| AL | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| AK | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| AZ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| AR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| CA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| CO | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| CT | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
+| DE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| FL | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| GA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| HI | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ |
+| ID | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| IL | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| IN | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| IA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| KS | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| KY | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| LA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| ME | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| MD | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| MA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| MI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| MN | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| MS | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| MO | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| MT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| NE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| NV | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| NH | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| NJ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| NM | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| NY | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| NC | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| ND | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| OH | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| OK | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| OR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| PA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| RI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| SC | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| SD | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| TN | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| TX | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| UT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| VT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| VA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| WA | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| WV | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| WI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| WY | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## County names matched by similarity
 
@@ -130,10 +130,9 @@ No exact match, so the closest county name was used:
 - VA 2002: districts 01, 02, 03, 04, 05, 06, 07, 08, 10, 11 filled from Heideman county results, checked against official totals
 - VA-09 2002: MISSING from the source file (official D 100,075, R 0)
 - VA 2002: 10 districts found, state has 11 seats
-- WA 2002: OpenElections unavailable (HTTP Error 403: rate limit exceeded)
 - WV 2002: districts 01, 02, 03 filled from Heideman county results, checked against official totals
 - WI 2002: districts 01, 02, 03, 04, 05, 06, 07, 08 filled from Heideman county results, checked against official totals
-- WY 2002: OpenElections unavailable (HTTP Error 403: rate limit exceeded)
+- WY 2002: LEFT OUT, best OpenElections file (20021105__wy__general__county.csv) matches only 0% of districts' official totals
 - AL 2006: districts 01, 02, 03, 04, 05, 06, 07 filled from Heideman county results, checked against official totals
 - AK 2006: no OpenElections files
 - AZ 2006: districts 01, 02, 03, 04, 05, 06, 07, 08 filled from Heideman county results, checked against official totals
@@ -197,7 +196,6 @@ No exact match, so the closest county name was used:
 - UT 2006: districts 01, 02, 03 filled from Heideman county results, checked against official totals
 - VT 2006: districts 00 filled from Heideman county results, checked against official totals
 - VA 2006: districts 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11 filled from Heideman county results, checked against official totals
-- WA 2006: OpenElections unavailable (HTTP Error 403: rate limit exceeded)
 - WV 2006: districts 01, 02, 03 filled from Heideman county results, checked against official totals
 - WI 2006: districts 01, 02, 03, 04, 05, 06, 07, 08 filled from Heideman county results, checked against official totals
 - WY 2006: districts 00 filled from Heideman county results, checked against official totals
@@ -348,7 +346,6 @@ No exact match, so the closest county name was used:
 - NY 2018: districts 04, 18, 20, 21, 22, 25 filled from Heideman county results, checked against official totals
 - RI 2018: 141 votes have no county code and are left out
 - UT 2018: district(s) 01, 03 taken from OpenElections (20181106__ut__general__county.csv), because the MEDSL file is missing them or differs from the official totals
-- WI 2018: could not read OpenElections to fill gaps (HTTP Error 403: rate limit exceeded)
 - WI-04 2018: kept, but differs from official: D 206,487 vs official 206,487; R 59,091 vs official 7,170
 - AK 2022: 263,610 votes have no county code and are left out
 - AZ 2022: 2 votes (write-ins and similar) have no district and are left out
@@ -366,6 +363,46 @@ No exact match, so the closest county name was used:
 - TX-11 2022: kept, but differs from official: D 0 vs official 0; R 145,318 vs official 151,066
 - TX-14 2022: kept, but differs from official: D 68,606 vs official 63,606; R 149,537 vs official 149,543
 - WA 2022: 108 votes (write-ins and similar) have no district and are left out
+- all states 2026: no official district totals available yet, so districts were not checked (add the year to FEC_YEARS once the FEC publishes its results)
+- AK 2026: no OpenElections files
+- AR 2026: no OpenElections files
+- CA 2026: no OpenElections files
+- CO 2026: no OpenElections files
+- CT 2026: no OpenElections files
+- FL 2026: no OpenElections files
+- GA 2026: no OpenElections files
+- HI 2026: no OpenElections files
+- ID 2026: no OpenElections files
+- IL 2026: no OpenElections files
+- IN 2026: no OpenElections files
+- IA 2026: no OpenElections files
+- KS 2026: no OpenElections files
+- KY 2026: 535 votes (write-ins and similar) have no district and are left out
+- LA 2026: no OpenElections files
+- ME 2026: no OpenElections files
+- MD 2026: no OpenElections files
+- MA 2026: no OpenElections files
+- MO 2026: no OpenElections files
+- MT 2026: no OpenElections files
+- NE 2026: no OpenElections files
+- NV 2026: no OpenElections files
+- NH 2026: no OpenElections files
+- NJ 2026: no OpenElections files
+- NM 2026: no OpenElections files
+- NY 2026: no OpenElections files
+- NC 2026: no OpenElections files
+- ND 2026: no OpenElections files
+- OH 2026: no OpenElections files
+- OR 2026: no OpenElections files
+- PA 2026: no OpenElections files
+- RI 2026: no OpenElections files
+- TN 2026: no OpenElections files
+- TX 2026: no OpenElections files
+- UT 2026: no OpenElections files
+- VA 2026: no OpenElections files
+- WA 2026: no OpenElections files
+- WV 2026: no OpenElections files
+- WI 2026: no OpenElections files
 
 ## Per state
 
@@ -417,7 +454,7 @@ No exact match, so the closest county name was used:
 | 2002 | UT | Heideman | county results v1.0.0 | 3 | 3 | 0 | 29 |
 | 2002 | VT | Heideman | county results v1.0.0 | 1 | 1 | 1 | 14 |
 | 2002 | VA | Heideman | county results v1.0.0 | 10 | 11 | 6 | 110 |
-| 2002 | WA | none |  | 0 | 9 | 0 | 0 |
+| 2002 | WA | OpenElections | 20021105__wa__general.csv | 9 | 9 | 0 | 39 |
 | 2002 | WV | Heideman | county results v1.0.0 | 3 | 3 | 1 | 54 |
 | 2002 | WI | Heideman | county results v1.0.0 | 8 | 8 | 3 | 72 |
 | 2002 | WY | none |  | 0 | 1 | 0 | 0 |
@@ -467,7 +504,7 @@ No exact match, so the closest county name was used:
 | 2006 | UT | Heideman | county results v1.0.0 | 3 | 3 | 0 | 29 |
 | 2006 | VT | Heideman | county results v1.0.0 | 1 | 1 | 0 | 14 |
 | 2006 | VA | Heideman | county results v1.0.0 | 11 | 11 | 3 | 133 |
-| 2006 | WA | none |  | 0 | 9 | 0 | 0 |
+| 2006 | WA | OpenElections | 20061107__wa__general.csv | 9 | 9 | 0 | 39 |
 | 2006 | WV | Heideman | county results v1.0.0 | 3 | 3 | 0 | 54 |
 | 2006 | WI | Heideman | county results v1.0.0 | 8 | 8 | 1 | 72 |
 | 2006 | WY | Heideman | county results v1.0.0 | 1 | 1 | 0 | 23 |
@@ -671,7 +708,53 @@ No exact match, so the closest county name was used:
 | 2022 | WV | MEDSL | precinct file | 2 | 2 | 0 | 55 |
 | 2022 | WI | MEDSL | precinct file | 8 | 8 | 2 | 72 |
 | 2022 | WY | MEDSL | precinct file | 1 | 1 | 0 | 23 |
-
-## Preserved 2026 data
-
-The 2026 rows in midterms.csv were retained from the previous build because the GitHub API rate limit prevented refreshing MEDSL. They are not included in the coverage or checks above.
+| 2026 | AL | OpenElections | 20261103__al__general__county.csv | 7 | 7 | 0 | 67 |
+| 2026 | AK | none |  | 0 | 1 | 0 | 0 |
+| 2026 | AZ | OpenElections | 20261103__az__general__county.csv | 9 | 9 | 0 | 15 |
+| 2026 | AR | none |  | 0 | 4 | 0 | 0 |
+| 2026 | CA | none |  | 0 | 52 | 0 | 0 |
+| 2026 | CO | none |  | 0 | 8 | 0 | 0 |
+| 2026 | CT | none |  | 0 | 5 | 0 | 0 |
+| 2026 | DE | MEDSL | de26.csv | 1 | 1 | 0 | 3 |
+| 2026 | FL | none |  | 0 | 28 | 0 | 0 |
+| 2026 | GA | none |  | 0 | 14 | 0 | 0 |
+| 2026 | HI | none |  | 0 | 2 | 0 | 0 |
+| 2026 | ID | none |  | 0 | 2 | 0 | 0 |
+| 2026 | IL | none |  | 0 | 17 | 0 | 0 |
+| 2026 | IN | none |  | 0 | 9 | 0 | 0 |
+| 2026 | IA | none |  | 0 | 4 | 0 | 0 |
+| 2026 | KS | none |  | 0 | 4 | 0 | 0 |
+| 2026 | KY | OpenElections | 118 per-county files | 6 | 6 | 0 | 98 |
+| 2026 | LA | none |  | 0 | 6 | 0 | 0 |
+| 2026 | ME | none |  | 0 | 2 | 0 | 0 |
+| 2026 | MD | none |  | 0 | 8 | 0 | 0 |
+| 2026 | MA | none |  | 0 | 9 | 0 | 0 |
+| 2026 | MI | OpenElections | 64 per-county files | 13 | 13 | 0 | 64 |
+| 2026 | MN | OpenElections | 20261103__mn__general__county.csv | 8 | 8 | 0 | 87 |
+| 2026 | MS | OpenElections | 82 per-county files | 4 | 4 | 0 | 82 |
+| 2026 | MO | none |  | 0 | 8 | 0 | 0 |
+| 2026 | MT | none |  | 0 | 2 | 0 | 0 |
+| 2026 | NE | none |  | 0 | 3 | 0 | 0 |
+| 2026 | NV | none |  | 0 | 4 | 0 | 0 |
+| 2026 | NH | none |  | 0 | 2 | 0 | 0 |
+| 2026 | NJ | none |  | 0 | 12 | 0 | 0 |
+| 2026 | NM | none |  | 0 | 3 | 0 | 0 |
+| 2026 | NY | none |  | 0 | 26 | 0 | 0 |
+| 2026 | NC | none |  | 0 | 14 | 0 | 0 |
+| 2026 | ND | none |  | 0 | 1 | 0 | 0 |
+| 2026 | OH | none |  | 0 | 15 | 0 | 0 |
+| 2026 | OK | OpenElections | 20261103__ok__general__county.csv | 5 | 5 | 0 | 77 |
+| 2026 | OR | none |  | 0 | 6 | 0 | 0 |
+| 2026 | PA | none |  | 0 | 17 | 0 | 0 |
+| 2026 | RI | none |  | 0 | 2 | 0 | 0 |
+| 2026 | SC | OpenElections | 20261103__sc__general__county.csv | 7 | 7 | 0 | 46 |
+| 2026 | SD | OpenElections | 20261103__sd__general__county.csv | 1 | 1 | 0 | 66 |
+| 2026 | TN | none |  | 0 | 9 | 0 | 0 |
+| 2026 | TX | none |  | 0 | 38 | 0 | 0 |
+| 2026 | UT | none |  | 0 | 4 | 0 | 0 |
+| 2026 | VT | MEDSL | vt26.csv | 1 | 1 | 0 | 14 |
+| 2026 | VA | none |  | 0 | 11 | 0 | 0 |
+| 2026 | WA | none |  | 0 | 10 | 0 | 0 |
+| 2026 | WV | none |  | 0 | 2 | 0 | 0 |
+| 2026 | WI | none |  | 0 | 8 | 0 | 0 |
+| 2026 | WY | OpenElections | 20261103__wy__general__county.csv | 1 | 1 | 0 | 23 |

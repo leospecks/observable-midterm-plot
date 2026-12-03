@@ -3538,6 +3538,56 @@ fips,county,state,year,district,dem_votes,rep_votes,other_votes,total_votes,sour
 51820,Waynesboro,Virginia,2002,06,0,2736,76,2812,Heideman
 51830,Williamsburg,Virginia,2002,01,0,1513,35,1548,Heideman
 51840,Winchester,Virginia,2002,10,902,3238,5,4145,Heideman
+53001,Adams,Washington,2002,04,381,1195,0,1576,OpenElections
+53001,Adams,Washington,2002,05,285,1542,68,1895,OpenElections
+53003,Asotin,Washington,2002,05,2110,3643,273,6026,OpenElections
+53005,Benton,Washington,2002,04,12299,27779,0,40078,OpenElections
+53007,Chelan,Washington,2002,04,6351,13313,0,19664,OpenElections
+53009,Clallam,Washington,2002,06,13748,10582,1926,26256,OpenElections
+53011,Clark,Washington,2002,03,53573,36776,0,90349,OpenElections
+53013,Columbia,Washington,2002,05,331,1381,59,1771,OpenElections
+53015,Cowlitz,Washington,2002,03,17682,9042,0,26724,OpenElections
+53017,Douglas,Washington,2002,04,2620,6213,0,8833,OpenElections
+53019,Ferry,Washington,2002,05,682,1802,161,2645,OpenElections
+53021,Franklin,Washington,2002,04,3019,6839,0,9858,OpenElections
+53023,Garfield,Washington,2002,05,223,691,44,958,OpenElections
+53025,Grant,Washington,2002,04,4687,12991,0,17678,OpenElections
+53027,Grays Harbor,Washington,2002,06,11683,4957,864,17504,OpenElections
+53029,Island,Washington,2002,02,11731,12580,737,25048,OpenElections
+53031,Jefferson,Washington,2002,06,8426,3909,710,13045,OpenElections
+53033,King,Washington,2002,01,43854,30255,2157,76266,OpenElections
+53033,King,Washington,2002,02,114,77,10,201,OpenElections
+53033,King,Washington,2002,07,156300,46256,8447,211003,OpenElections
+53033,King,Washington,2002,08,62876,98565,4377,165818,OpenElections
+53033,King,Washington,2002,09,45639,25773,2092,73504,OpenElections
+53035,Kitsap,Washington,2002,01,22742,15509,1268,39519,OpenElections
+53035,Kitsap,Washington,2002,06,24845,10332,1363,36540,OpenElections
+53037,Kittitas,Washington,2002,04,3723,6086,0,9809,OpenElections
+53039,Klickitat,Washington,2002,04,2239,3911,0,6150,OpenElections
+53041,Lewis,Washington,2002,03,11378,11314,0,22692,OpenElections
+53043,Lincoln,Washington,2002,05,949,2900,151,4000,OpenElections
+53045,Mason,Washington,2002,06,10211,5429,966,16606,OpenElections
+53047,Okanogan,Washington,2002,05,3050,7355,728,11133,OpenElections
+53049,Pacific,Washington,2002,03,5283,2203,0,7486,OpenElections
+53051,Pend Oreille,Washington,2002,05,1345,2914,320,4579,OpenElections
+53053,Pierce,Washington,2002,06,57203,26375,2915,86493,OpenElections
+53053,Pierce,Washington,2002,08,13055,23068,1394,37517,OpenElections
+53053,Pierce,Washington,2002,09,33462,26978,1728,62168,OpenElections
+53055,San Juan,Washington,2002,02,4031,2371,446,6848,OpenElections
+53057,Skagit,Washington,2002,02,16233,15519,1029,32781,OpenElections
+53059,Skamania,Washington,2002,03,1415,951,0,2366,OpenElections
+53059,Skamania,Washington,2002,04,445,459,0,904,OpenElections
+53061,Snohomish,Washington,2002,01,47491,38932,2826,89249,OpenElections
+53061,Snohomish,Washington,2002,02,42322,38250,3224,83796,OpenElections
+53063,Spokane,Washington,2002,05,45100,78016,6647,129763,OpenElections
+53065,Stevens,Washington,2002,05,3623,9586,895,14104,OpenElections
+53067,Thurston,Washington,2002,03,28657,13241,0,41898,OpenElections
+53067,Thurston,Washington,2002,09,16704,10395,939,28038,OpenElections
+53069,Wahkiakum,Washington,2002,03,1276,538,0,1814,OpenElections
+53071,Walla Walla,Washington,2002,05,4086,10084,615,14785,OpenElections
+53073,Whatcom,Washington,2002,02,26788,23731,2957,53476,OpenElections
+53075,Whitman,Washington,2002,05,3362,6843,418,10623,OpenElections
+53077,Yakima,Washington,2002,04,17808,29471,0,47279,OpenElections
 54001,Barbour,West Virginia,2002,01,3282,0,7,3289,Heideman
 54003,Berkeley,West Virginia,2002,02,6108,10863,0,16971,Heideman
 54005,Boone,West Virginia,2002,03,4434,1219,0,5653,Heideman
@@ -7152,6 +7202,56 @@ fips,county,state,year,district,dem_votes,rep_votes,other_votes,total_votes,sour
 51820,Waynesboro,Virginia,2006,06,0,4055,1565,5620,Heideman
 51830,Williamsburg,Virginia,2006,01,1646,1742,46,3434,Heideman
 51840,Winchester,Virginia,2006,10,2494,4000,125,6619,Heideman
+53001,Adams,Washington,2006,04,621,1066,0,1687,OpenElections
+53001,Adams,Washington,2006,05,563,1372,0,1935,OpenElections
+53003,Asotin,Washington,2006,05,3181,4089,0,7270,OpenElections
+53005,Benton,Washington,2006,04,19225,29915,0,49140,OpenElections
+53007,Chelan,Washington,2006,04,8755,14086,0,22841,OpenElections
+53009,Clallam,Washington,2006,06,18223,11609,0,29832,OpenElections
+53011,Clark,Washington,2006,03,68879,45515,0,114394,OpenElections
+53013,Columbia,Washington,2006,05,616,1302,0,1918,OpenElections
+53015,Cowlitz,Washington,2006,03,20710,10309,0,31019,OpenElections
+53017,Douglas,Washington,2006,04,3931,7056,0,10987,OpenElections
+53019,Ferry,Washington,2006,05,1020,1777,0,2797,OpenElections
+53021,Franklin,Washington,2006,04,4851,7950,0,12801,OpenElections
+53023,Garfield,Washington,2006,05,358,816,0,1174,OpenElections
+53025,Grant,Washington,2006,04,6501,13152,0,19653,OpenElections
+53027,Grays Harbor,Washington,2006,06,15774,5796,0,21570,OpenElections
+53029,Island,Washington,2006,02,18838,10906,0,29744,OpenElections
+53031,Jefferson,Washington,2006,06,11813,3926,0,15739,OpenElections
+53033,King,Washington,2006,01,61315,26789,0,88104,OpenElections
+53033,King,Washington,2006,02,150,61,0,211,OpenElections
+53033,King,Washington,2006,07,195462,38715,11956,246133,OpenElections
+53033,King,Washington,2006,08,101812,102116,0,203928,OpenElections
+53033,King,Washington,2006,09,54838,24714,0,79552,OpenElections
+53035,Kitsap,Washington,2006,01,31935,15506,0,47441,OpenElections
+53035,Kitsap,Washington,2006,06,30041,11451,0,41492,OpenElections
+53037,Kittitas,Washington,2006,04,5423,6725,0,12148,OpenElections
+53039,Klickitat,Washington,2006,04,3162,4158,0,7320,OpenElections
+53041,Lewis,Washington,2006,03,13888,11071,0,24959,OpenElections
+53043,Lincoln,Washington,2006,05,1785,2988,0,4773,OpenElections
+53045,Mason,Washington,2006,06,14591,6329,0,20920,OpenElections
+53047,Okanogan,Washington,2006,05,5859,7033,0,12892,OpenElections
+53049,Pacific,Washington,2006,03,6305,2326,0,8631,OpenElections
+53051,Pend Oreille,Washington,2006,05,2138,3002,0,5140,OpenElections
+53053,Pierce,Washington,2006,06,67760,26772,0,94532,OpenElections
+53053,Pierce,Washington,2006,08,20209,27246,0,47455,OpenElections
+53053,Pierce,Washington,2006,09,42860,26147,0,69007,OpenElections
+53055,San Juan,Washington,2006,02,5908,2196,0,8104,OpenElections
+53057,Skagit,Washington,2006,02,26150,14483,0,40633,OpenElections
+53059,Skamania,Washington,2006,03,1743,1108,0,2851,OpenElections
+53059,Skamania,Washington,2006,04,595,530,0,1125,OpenElections
+53061,Snohomish,Washington,2006,01,70582,35810,0,106392,OpenElections
+53061,Snohomish,Washington,2006,02,61433,36275,0,97708,OpenElections
+53063,Spokane,Washington,2006,05,69821,84041,0,153862,OpenElections
+53065,Stevens,Washington,2006,05,6325,10641,0,16966,OpenElections
+53067,Thurston,Washington,2006,03,34310,15008,0,49318,OpenElections
+53067,Thurston,Washington,2006,09,21340,11221,0,32561,OpenElections
+53069,Wahkiakum,Washington,2006,03,1230,578,0,1808,OpenElections
+53071,Walla Walla,Washington,2006,05,6574,11134,0,17708,OpenElections
+53073,Whatcom,Washington,2006,02,44585,23809,0,68394,OpenElections
+53075,Whitman,Washington,2006,05,6117,6772,0,12889,OpenElections
+53077,Yakima,Washington,2006,04,23990,30608,0,54598,OpenElections
 54001,Barbour,West Virginia,2006,01,2812,1337,0,4149,Heideman
 54003,Berkeley,West Virginia,2006,02,7182,12511,0,19693,Heideman
 54005,Boone,West Virginia,2006,03,4840,1107,0,5947,Heideman
